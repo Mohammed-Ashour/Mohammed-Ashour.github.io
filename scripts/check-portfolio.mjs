@@ -37,7 +37,10 @@ function headerLayout() {
     tabOverlap: tabs.some((t, i) => tabs.slice(i + 1).some(u => hit(t.r, u.r))),
     rowMisaligned: tabs.some(t => tabs.some(u => Math.abs(u.r.top - t.r.top) < 2 && Math.abs(u.nmTop - t.nmTop) > 2)),
     barHeight: bar.height,
-    centeredName: Math.abs((document.querySelector('h1').getBoundingClientRect().left + document.querySelector('h1').getBoundingClientRect().right) / 2 - innerWidth / 2) <= 1,
+    // With the Latest writing card beside it (wide screens), the introduction is a left-aligned column.
+    centeredName: getComputedStyle(document.querySelector('header')).display === 'grid'
+      ? Math.abs(document.querySelector('h1').getBoundingClientRect().left - document.querySelector('header .intro').getBoundingClientRect().left) <= 1 && document.querySelector('header .latest').getBoundingClientRect().left > document.querySelector('header .intro').getBoundingClientRect().right
+      : Math.abs((document.querySelector('h1').getBoundingClientRect().left + document.querySelector('h1').getBoundingClientRect().right) / 2 - innerWidth / 2) <= 1,
     centeredLabel: Math.abs((document.getElementById('here').getBoundingClientRect().left + document.getElementById('here').getBoundingClientRect().right) / 2 - innerWidth / 2) <= 1,
     overflow: document.documentElement.scrollWidth > innerWidth + 1,
   };

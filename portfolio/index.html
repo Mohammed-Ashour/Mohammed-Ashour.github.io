@@ -53,6 +53,29 @@ h1{font-size:48px;line-height:1.1;font-weight:400;letter-spacing:-.015em;margin:
 .proof li{display:flex;flex-direction:column;gap:2px;min-width:0}
 .proof strong{color:var(--acc);font-size:21px;font-weight:600;line-height:1.25}
 .proof span{color:var(--muted);font-size:14px;line-height:1.35}
+/* Latest writing beside the introduction: newest /blog/ post with its cover, then two compact rows. */
+.latest{width:100%;max-width:420px;margin:28px auto 0;text-align:left;border:1px solid var(--line);background:rgba(28,38,73,.55);padding:16px}
+.latest-h{margin:0 0 12px;color:var(--acc);font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.latest ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.latest a{display:block;color:var(--text);text-decoration:none;min-width:0;overflow-wrap:anywhere}
+.latest a:hover .t,.latest a:focus-visible .t{color:var(--acc)}
+.latest img{display:block;width:100%;height:auto;aspect-ratio:240/104;image-rendering:pixelated;border:1px solid var(--line)}
+.latest .copy{display:flex;flex-direction:column;gap:3px;margin-top:10px}
+.latest .when{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.latest .t{font-size:19px;line-height:1.3}
+.latest .d{color:var(--muted);font-size:14px;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.latest .more-post{border-top:1px solid var(--line);padding-top:12px}
+.latest .more-post a{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center}
+.latest .more-post .copy{margin:0}
+.latest .more-post .t{font-size:16px}
+.latest .all{margin:14px 0 0;font-size:15px}
+.latest .all a{color:var(--acc);text-decoration:underline;text-underline-offset:4px}
+@media(min-width:1024px){
+  header.with-latest{width:min(1120px,calc(100% - 48px));display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start;text-align:left}
+  header.with-latest .focus,header.with-latest .lead,header.with-latest .proof{margin-left:0}
+  header.with-latest .links{justify-content:flex-start}
+  header.with-latest .latest{margin:0}
+}
 .links{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem 1.5rem;margin:0;font-size:16px}
 .links a{display:inline-flex;align-items:center;gap:8px;min-height:32px}
 .contact-icon{display:block;width:20px;height:20px;flex:none;image-rendering:pixelated}
@@ -150,22 +173,6 @@ header,main,footer{position:relative;z-index:1}
 .card .go{margin:auto 0 0;font-size:15px;font-weight:600;color:var(--acc)}
 .card .go a{position:relative;z-index:1;font-weight:400;margin-left:12px}
 .posts-h{margin:0 0 10px;font-size:19px;font-weight:400;font-style:italic}
-/* Latest writing: newest /blog/ posts with their pixel covers. */
-.latest{list-style:none;margin:0 0 36px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.latest a{display:flex;flex-direction:column;height:100%;border:1px solid var(--line);background:rgba(28,38,73,.55);color:var(--text);text-decoration:none;min-width:0;overflow-wrap:anywhere}
-.latest a:hover,.latest a:focus-visible{border-color:var(--acc)}
-.latest img{display:block;width:100%;height:auto;aspect-ratio:240/104;image-rendering:pixelated;border-bottom:1px solid var(--line)}
-.latest .copy{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
-.latest .when{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
-.latest .t{font-size:21px;line-height:1.25}
-.latest a:hover .t{color:var(--acc)}
-.latest .d{color:var(--muted);font-size:15px;line-height:1.5}
-.latest .go{margin-top:auto;padding-top:6px;color:var(--acc);font-size:15px;font-weight:600}
-/* Latest and most-read writing sit side by side on wider screens. */
-.latest{grid-template-columns:minmax(0,1fr)}
-.writing{display:grid;grid-template-columns:minmax(0,1fr);gap:0 40px;margin:0 0 20px}
-.writing .posts{max-width:none}
-@media(min-width:761px){.writing{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}.writing .latest{margin-bottom:0}}
 .posts{list-style:none;margin:0 0 16px;padding:0;max-width:44rem}
 .posts li{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line)}
 .posts a{min-width:0}
@@ -235,7 +242,8 @@ footer .small{font-size:15px;color:var(--muted);margin:0}
   <p class="here" id="here"></p>
   <div class="actions"><a class="plain" id="plain" href="plain.html">Plain CV</a><a class="pdf" href="Mohamed-Ashour-CV.pdf" download><span class="long">Download </span>PDF</a></div>
 </div></div>
-<header>
+<header{{= LATEST.length ? ' class="with-latest"' : '' }}>
+<div class="intro">
   <p class="kicker">{{= ESC(headline[0]) }}</p>
   <h1>Mohamed Ashour</h1>
   <p class="focus">{{= ESC(headline.slice(1).join(' · ')) }}{{= location ? `<span class="place">${ESC(location)}</span>` : '' }}</p>
@@ -246,6 +254,14 @@ footer .small{font-size:15px;color:var(--muted);margin:0}
     <li><strong>Tech lead</strong><span>architecture of satellite imagery pipelines at Hydrosat</span></li>
   </ul>
   {{= links() }}
+</div>
+{{= LATEST.length ? `<aside class="latest" aria-labelledby="latest-h">
+  <h2 class="latest-h" id="latest-h">Latest writing</h2>
+  <ul>
+${LATEST.map((p, i) => `    <li class="${i ? 'more-post' : 'top-post'}"><a href="blog/${p.slug}/"><img src="blog/${p.slug}/cover.svg" width="240" height="104" alt=""><span class="copy"><span class="when">${ESC(p.when)}</span><span class="t">${ESC(p.title)}</span>${i ? '' : `<span class="d">${ESC(p.subtitle || p.description)}</span>`}</span></a></li>`).join('\n')}
+  </ul>
+  <p class="all"><a href="blog/">All writing →</a></p>
+</aside>` : '' }}
 </header>
 <main id="career">
   <nav class="system" aria-label="Career">
@@ -275,13 +291,10 @@ footer .small{font-size:15px;color:var(--muted);margin:0}
   <ul class="cards">
 {{= PROJECTS.map(p => `    <li class="card">${icon(p.id)}<p class="kind">${ESC(p.kind)}</p><h3><a href="${ESC(p.href)}">${ESC(p.name)}</a></h3><p class="desc">${ESC(p.text)}</p>${p.featured ? `<p class="feat">Featured on ${p.featured.map(([t, h]) => `<a href="${ESC(h)}">${ESC(t)}</a>`).join(': ')}</p>` : ''}<p class="tech">${p.tech.map(t => `<span class="chip">${ESC(t)}</span>`).join('<span class="sep">, </span>')}</p><p class="go">${ESC(p.cta)} →${p.more ? `<a href="${ESC(p.more[0])}">${ESC(p.more[1])}</a>` : ''}</p></li>`).join('\n') }}
   </ul>
-  <div class="writing">
-{{= LATEST.length ? `  <div class="latest-col"><h3 class="posts-h">Latest writing</h3>\n  <ul class="latest">\n${LATEST.map(p => `    <li><a href="blog/${p.slug}/"><img src="blog/${p.slug}/cover.svg" width="240" height="104" alt="" loading="lazy"><span class="copy"><span class="when">${ESC(p.when)}</span><span class="t">${ESC(p.title)}</span><span class="d">${ESC(p.subtitle || p.description)}</span><span class="go">Read post →</span></span></a></li>`).join('\n')}\n  </ul></div>\n` : '' }}
-  <div class="read-col"><h3 class="posts-h">Most-read writing</h3>
+  <h3 class="posts-h">Most-read writing</h3>
   <ul class="posts">
 {{= POSTS.map(([title, href, year]) => `    <li><a href="${ESC(href)}">${ESC(title)}</a><span class="k-yr">${year}</span></li>`).join('\n') }}
   </ul>
-  </div></div>
   <p class="more"><a href="blog/">All writing</a><a href="{{= ESC(blog) }}">All posts on Substack</a><a href="{{= ESC(youtube) }}">YouTube channel</a></p>
 </section>
 <footer>
