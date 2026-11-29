@@ -19,6 +19,14 @@ The build also writes `favicon.svg` (the pixel Earth), a 1200×630 `og.png` soci
 
 The PDF is printed from the plain CV, not the illustrated homepage. It contains selectable, tagged text. The `<!-- page-break -->` marker in `cv.md` sets the second page's start.
 
+## Blog
+
+`/blog/` is built from one folder per post: `blog/<slug>/index.md` (a JSON front-matter object between `---` lines, then Markdown), `cover.svg` (the pixel-art header) and any images the Markdown references by plain file name. `scripts/build-blog.mjs` renders each post to `dist/blog/<slug>/` with `blog/blog.css`, the same navy, cream and amber theme and self-hosted Source Serif as the homepage. It also writes the `/blog/` index, an RSS feed at `/blog/feed.xml` and a 1200×630 `og.png` social image per post (social cards cannot use SVG).
+
+Front matter: `title`, `date` (YYYY-MM-DD) and `coverAlt` are required; `subtitle`, `description` and `substackUrl` are optional. With `substackUrl`, the post ends with a "Read on Substack" button. An image on its own line followed by an all-italic line becomes a figure with that caption. The build fails on missing fields, invalid dates or images that are not files in the post folder.
+
+Posts are normally added by the private writing editor's **Publish to website** button, which opens a pull request from a `blog/<slug>` branch; merging it deploys the post. The slug matches the post's Substack URL. `node scripts/check-blog.mjs` (part of `npm test`) checks the rendering rules, the feed, and every blog page at 390 and 1440px for overflow, broken images and broken links.
+
 ## Run and verify
 
 ```sh

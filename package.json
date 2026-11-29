@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/check-portfolio.mjs"
+    "test": "node scripts/check-portfolio.mjs && node scripts/check-blog.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/source-serif-4": "^5.3.1",
