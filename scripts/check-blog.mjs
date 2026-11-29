@@ -79,7 +79,7 @@ try {
       await page.goto(real.base + '/', { waitUntil: 'networkidle' });
       const home = await page.evaluate(() => ({
         links: [...document.querySelectorAll('.latest li a')].map((a) => a.getAttribute('href')),
-        beside: getComputedStyle(document.querySelector('header')).display === 'grid',
+        beside: getComputedStyle(document.querySelector('main')).display === 'grid' && getComputedStyle(document.querySelector('.latest')).position === 'sticky',
         cardTop: document.querySelector('.latest')?.getBoundingClientRect().top,
         orbitTop: document.querySelector('.system')?.getBoundingClientRect().top,
         covers: [...document.querySelectorAll('.latest img')].map((i) => i.complete && i.naturalWidth > 0),
@@ -91,8 +91,8 @@ try {
       await page.waitForFunction(() => [...document.querySelectorAll('.latest img')].every((i) => i.complete), null, { timeout: 5000 });
       assert.ok((await page.evaluate(() => [...document.querySelectorAll('.latest img')].every((i) => i.naturalWidth > 0))), `covers load at ${width}px`);
       assert.equal(home.overflow, false, `homepage overflows at ${width}px`);
-      assert.equal(home.beside, width >= 1024, `Latest writing sits beside the introduction only on wide screens (${width}px)`);
-      assert.ok(home.cardTop < home.orbitTop, 'Latest writing comes before the career orbit');
+      assert.equal(home.beside, width >= 1200, `Latest writing is a sticky career sidebar only on wide screens (${width}px)`);
+      assert.ok(home.cardTop > home.orbitTop, 'Latest writing starts after the earth orbit');
       assert.equal(home.sticky, false, 'role illustrations must not be sticky');
       assert.ok(home.all, 'homepage links to /blog/');
       await page.close();

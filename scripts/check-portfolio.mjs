@@ -37,10 +37,7 @@ function headerLayout() {
     tabOverlap: tabs.some((t, i) => tabs.slice(i + 1).some(u => hit(t.r, u.r))),
     rowMisaligned: tabs.some(t => tabs.some(u => Math.abs(u.r.top - t.r.top) < 2 && Math.abs(u.nmTop - t.nmTop) > 2)),
     barHeight: bar.height,
-    // With the Latest writing card beside it (wide screens), the introduction is a left-aligned column.
-    centeredName: getComputedStyle(document.querySelector('header')).display === 'grid'
-      ? Math.abs(document.querySelector('h1').getBoundingClientRect().left - document.querySelector('header .intro').getBoundingClientRect().left) <= 1 && document.querySelector('header .latest').getBoundingClientRect().left > document.querySelector('header .intro').getBoundingClientRect().right
-      : Math.abs((document.querySelector('h1').getBoundingClientRect().left + document.querySelector('h1').getBoundingClientRect().right) / 2 - innerWidth / 2) <= 1,
+    centeredName: Math.abs((document.querySelector('h1').getBoundingClientRect().left + document.querySelector('h1').getBoundingClientRect().right) / 2 - innerWidth / 2) <= 1,
     centeredLabel: Math.abs((document.getElementById('here').getBoundingClientRect().left + document.getElementById('here').getBoundingClientRect().right) / 2 - innerWidth / 2) <= 1,
     overflow: document.documentElement.scrollWidth > innerWidth + 1,
   };
@@ -72,7 +69,12 @@ function sectionLayout(id) {
   }
   const bounds = section.getBoundingClientRect();
   const aligned = [...text.children].every(el => Math.abs(el.getBoundingClientRect().left - tr.left) <= 1);
-  return { narrow, minLeft, big: { left: big.left, right: big.right, bottom: big.bottom, center: big.left + big.width / 2 }, textTop: tr.top, textLeft: tr.left, aligned, centered: Math.abs((bounds.left + bounds.right) / 2 - innerWidth / 2) <= 1, overflow: document.documentElement.scrollWidth > innerWidth + 1 };
+  return { narrow, minLeft, big: { left: big.left, right: big.right, bottom: big.bottom, center: big.left + big.width / 2 }, textTop: tr.top, textLeft: tr.left, aligned,
+    // With the Latest writing sidebar (wide screens), roles fill the left column of the centered career grid instead.
+    centered: getComputedStyle(section.parentElement).display === 'grid'
+      ? (() => { const main = section.parentElement.getBoundingClientRect(), side = section.parentElement.querySelector('.latest').getBoundingClientRect(); return Math.abs((main.left + main.right) / 2 - innerWidth / 2) <= 1 && Math.abs(bounds.left - main.left) <= 1 && bounds.right < side.left; })()
+      : Math.abs((bounds.left + bounds.right) / 2 - innerWidth / 2) <= 1,
+    overflow: document.documentElement.scrollWidth > innerWidth + 1 };
 }
 function assertSection(m, label, width, { mobile, large = false }) {
   assert(m.narrow >= Math.min(200, width * .55), `${label}: text squeezed to ${Math.round(m.narrow)}px`);

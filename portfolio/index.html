@@ -54,7 +54,7 @@ h1{font-size:48px;line-height:1.1;font-weight:400;letter-spacing:-.015em;margin:
 .proof strong{color:var(--acc);font-size:21px;font-weight:600;line-height:1.25}
 .proof span{color:var(--muted);font-size:14px;line-height:1.35}
 /* Latest writing beside the introduction: newest /blog/ post with its cover, then two compact rows. */
-.latest{width:100%;max-width:420px;margin:28px auto 0;text-align:left;border:1px solid var(--line);background:rgba(28,38,73,.55);padding:16px}
+.latest{width:calc(100% - 40px);max-width:420px;margin:8px auto 24px;text-align:left;border:1px solid var(--line);background:rgba(28,38,73,.55);padding:16px}
 .latest-h{margin:0 0 12px;color:var(--acc);font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
 .latest ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .latest a{display:block;color:var(--text);text-decoration:none;min-width:0;overflow-wrap:anywhere}
@@ -70,11 +70,12 @@ h1{font-size:48px;line-height:1.1;font-weight:400;letter-spacing:-.015em;margin:
 .latest .more-post .t{font-size:16px}
 .latest .all{margin:14px 0 0;font-size:15px}
 .latest .all a{color:var(--acc);text-decoration:underline;text-underline-offset:4px}
-@media(min-width:1024px){
-  header.with-latest{width:min(1120px,calc(100% - 48px));display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start;text-align:left}
-  header.with-latest .focus,header.with-latest .lead,header.with-latest .proof{margin-left:0}
-  header.with-latest .links{justify-content:flex-start}
-  header.with-latest .latest{margin:0}
+/* Wide screens: the career gets a right-hand column; the card stays in view while the roles scroll by. */
+@media(min-width:1200px){
+  main.with-latest{width:min(1120px,calc(100% - 48px));margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:48px}
+  main.with-latest>.system,main.with-latest>.hint,main.with-latest>.key{grid-column:1/-1}
+  main.with-latest>.panel,main.with-latest>.era{grid-column:1;width:100%}
+  main.with-latest>.latest{grid-column:2;grid-row:4/span 12;align-self:start;position:sticky;top:calc(4.5rem + 24px);margin:32px 0 0}
 }
 .links{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem 1.5rem;margin:0;font-size:16px}
 .links a{display:inline-flex;align-items:center;gap:8px;min-height:32px}
@@ -242,8 +243,7 @@ footer .small{font-size:15px;color:var(--muted);margin:0}
   <p class="here" id="here"></p>
   <div class="actions"><a class="plain" id="plain" href="plain.html">Plain CV</a><a class="pdf" href="Mohamed-Ashour-CV.pdf" download><span class="long">Download </span>PDF</a></div>
 </div></div>
-<header{{= LATEST.length ? ' class="with-latest"' : '' }}>
-<div class="intro">
+<header>
   <p class="kicker">{{= ESC(headline[0]) }}</p>
   <h1>Mohamed Ashour</h1>
   <p class="focus">{{= ESC(headline.slice(1).join(' · ')) }}{{= location ? `<span class="place">${ESC(location)}</span>` : '' }}</p>
@@ -254,16 +254,8 @@ footer .small{font-size:15px;color:var(--muted);margin:0}
     <li><strong>Tech lead</strong><span>architecture of satellite imagery pipelines at Hydrosat</span></li>
   </ul>
   {{= links() }}
-</div>
-{{= LATEST.length ? `<aside class="latest" aria-labelledby="latest-h">
-  <h2 class="latest-h" id="latest-h">Latest writing</h2>
-  <ul>
-${LATEST.map((p, i) => `    <li class="${i ? 'more-post' : 'top-post'}"><a href="blog/${p.slug}/"><img src="blog/${p.slug}/cover.svg" width="240" height="104" alt=""><span class="copy"><span class="when">${ESC(p.when)}</span><span class="t">${ESC(p.title)}</span>${i ? '' : `<span class="d">${ESC(p.subtitle || p.description)}</span>`}</span></a></li>`).join('\n')}
-  </ul>
-  <p class="all"><a href="blog/">All writing →</a></p>
-</aside>` : '' }}
 </header>
-<main id="career">
+<main id="career"{{= LATEST.length ? ' class="with-latest"' : '' }}>
   <nav class="system" aria-label="Career">
     <div class="orbit-scene">
     <svg class="orbit-tracks far" aria-hidden="true" focusable="false"></svg>
@@ -279,6 +271,13 @@ ${LATEST.map((p, i) => `    <li class="${i ? 'more-post' : 'top-post'}"><a href=
   <ol class="key" aria-label="Career at a glance">
 {{= ITEMS.map(it => `      <li><a href="#${it.id}" data-id="${it.id}"><span class="k-nm">${ESC(it.name)}</span>${/\d/.test(it.years) ? `<span class="k-yr">${ESC(it.years)}</span>` : ''}</a></li>`).join('\n') }}
   </ol>
+{{= LATEST.length ? `<aside class="latest" aria-labelledby="latest-h">
+  <h2 class="latest-h" id="latest-h">Latest writing</h2>
+  <ul>
+${LATEST.map((p, i) => `    <li class="${i ? 'more-post' : 'top-post'}"><a href="blog/${p.slug}/"><img src="blog/${p.slug}/cover.svg" width="240" height="104" alt=""><span class="copy"><span class="when">${ESC(p.when)}</span><span class="t">${ESC(p.title)}</span>${i ? '' : `<span class="d">${ESC(p.subtitle || p.description)}</span>`}</span></a></li>`).join('\n')}
+  </ul>
+  <p class="all"><a href="blog/">All writing →</a></p>
+</aside>` : '' }}
 {{= ITEMS.map(it => `${it.early && it.id === ITEMS.find(x => x.early).id ? '  <p class="era">Earlier roles</p>\n' : ''}  <section class="panel${it.early ? ' early' : ''}" id="${it.id}" aria-labelledby="d-${it.id}-h">
     <div class="big">${scene(it.id)}</div>
     <div class="text">${details(it.id)}</div>
