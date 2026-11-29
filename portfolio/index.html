@@ -75,6 +75,7 @@ h1{font-size:48px;line-height:1.1;font-weight:400;letter-spacing:-.015em;margin:
   main.with-latest{width:min(1120px,calc(100% - 48px));margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:48px}
   main.with-latest>.system,main.with-latest>.hint,main.with-latest>.key{grid-column:1/-1}
   main.with-latest>.panel,main.with-latest>.era{grid-column:1;width:100%}
+  main.with-latest>.panel{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:40px}
   main.with-latest>.latest{grid-column:2;grid-row:4/span 12;align-self:start;position:sticky;top:calc(4.5rem + 24px);margin:32px 0 0}
 }
 .links{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem 1.5rem;margin:0;font-size:16px}
