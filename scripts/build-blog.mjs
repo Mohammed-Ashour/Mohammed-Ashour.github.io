@@ -96,6 +96,19 @@ function feed(posts) {
   return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Mohamed Ashour · Blog</title><link>${SITE}/blog/</link><description>Essays on software engineering, space, and the ideas behind the work.</description><language>en</language>${items}</channel></rss>\n`;
 }
 
+/** Newest-first post summaries for the homepage's Latest writing section. */
+export async function listPosts(root = '.') {
+  const src = join(root, 'blog'), posts = [];
+  let names; try { names = await readdir(src); } catch { return []; }
+  for (const slug of names.sort()) {
+    if (!SLUG.test(slug)) continue;
+    let source; try { source = await readFile(join(src, slug, 'index.md'), 'utf8'); } catch { continue; }
+    const { title, subtitle, description, date } = parsePost(slug, source);
+    posts.push({ slug, title, subtitle, description, date, when: longDate(date) });
+  }
+  return posts.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+}
+
 /** Reads blog/, writes dist/blog/. Pass a Playwright browser to also render 1200×630 social images. */
 export async function buildBlog({ root = '.', out = 'dist', browser = null } = {}) {
   const src = join(root, 'blog'), dest = join(out, 'blog');

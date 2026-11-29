@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { marked } from 'marked';
 import { icon, scene, earth, contactIcon, OBJ_CSS } from '../portfolio/objects.mjs';
 import { PROJECTS, POSTS } from '../portfolio/work.mjs';
+import { listPosts } from './build-blog.mjs';
 
 const contactLinksFrom = (markdown, host) => markdown.match(new RegExp(`https://[^)\\s]*${host.replace('.', '\\.')}[^)\\s]*`))?.[0] ?? '';
 const ESC = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -77,7 +78,7 @@ export async function buildPortfolio(markdown) {
     + '<a class="btn" href="Mohamed-Ashour-CV.pdf" download>Download PDF</a>'
     + contactLinks.filter(t => /linkedin|github/.test(t.href)).map(t => `<a class="btn" href="${ESC(t.href)}">${new URL(t.href).hostname.includes('linkedin') ? 'LinkedIn' : 'GitHub'}</a>`).join('') + '</p>';
   const scope = {
-    ESC, ITEMS: items, PROJECTS, POSTS, youtube: contactLinksFrom(markdown, 'youtube.com'), blog: contactLinksFrom(markdown, 'blog.'), lead, headline, location, links, ctas, icon, scene, earth,
+    ESC, ITEMS: items, PROJECTS, POSTS, LATEST: (await listPosts()).slice(0, 3), youtube: contactLinksFrom(markdown, 'youtube.com'), blog: contactLinksFrom(markdown, 'blog.'), lead, headline, location, links, ctas, icon, scene, earth,
     orbit: index => {
       const angle = (-90 + index * 40) * Math.PI / 180;
       return `left:${(50 + 37 * Math.cos(angle)).toFixed(4)}%;top:${(50 + 37 * Math.sin(angle)).toFixed(4)}%`;

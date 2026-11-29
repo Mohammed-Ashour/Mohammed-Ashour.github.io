@@ -73,6 +73,30 @@ try {
     const slugs = [...rss.matchAll(/<link>https:\/\/m-ashour\.space\/blog\/([a-z0-9-]+)\/<\/link>/g)].map((m) => m[1]);
     for (const slug of slugs) await access(`dist/blog/${slug}/og.png`);
     await checkPages(browser, real.base, ['/blog/', ...slugs.map((s) => `/blog/${s}/`)]);
+    // Homepage: Latest writing shows the newest posts with covers; role illustrations scroll normally.
+    for (const width of [390, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      await page.goto(real.base + '/', { waitUntil: 'networkidle' });
+      const home = await page.evaluate(() => ({
+        links: [...document.querySelectorAll('.latest li a')].map((a) => a.getAttribute('href')),
+        beside: getComputedStyle(document.querySelector('main')).display === 'grid' && getComputedStyle(document.querySelector('.latest')).position === 'sticky',
+        cardTop: document.querySelector('.latest')?.getBoundingClientRect().top,
+        orbitTop: document.querySelector('.system')?.getBoundingClientRect().top,
+        covers: [...document.querySelectorAll('.latest img')].map((i) => i.complete && i.naturalWidth > 0),
+        overflow: document.documentElement.scrollWidth > innerWidth + 1,
+        sticky: [...document.querySelectorAll('.big')].some((b) => getComputedStyle(b).position === 'sticky'),
+        all: !!document.querySelector('.latest .all a[href="blog/"]') && !!document.querySelector('.more a[href="blog/"]'),
+      }));
+      assert.deepEqual(home.links, slugs.slice(0, 3).map((s) => `blog/${s}/`), `Latest writing at ${width}px lists the newest posts`);
+      await page.waitForFunction(() => [...document.querySelectorAll('.latest img')].every((i) => i.complete), null, { timeout: 5000 });
+      assert.ok((await page.evaluate(() => [...document.querySelectorAll('.latest img')].every((i) => i.naturalWidth > 0))), `covers load at ${width}px`);
+      assert.equal(home.overflow, false, `homepage overflows at ${width}px`);
+      assert.equal(home.beside, width >= 1200, `Latest writing is a sticky career sidebar only on wide screens (${width}px)`);
+      assert.ok(home.cardTop > home.orbitTop, 'Latest writing starts after the earth orbit');
+      assert.equal(home.sticky, false, 'role illustrations must not be sticky');
+      assert.ok(home.all, 'homepage links to /blog/');
+      await page.close();
+    }
   } finally { real.server.close(); }
 
   // ---- a sample post with an image, caption and Substack link, plus an older post for navigation
