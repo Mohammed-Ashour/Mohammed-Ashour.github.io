@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { marked } from 'marked';
 import { chromium } from 'playwright';
 import { buildPortfolio } from './build-portfolio.mjs';
+import { buildBlog } from './build-blog.mjs';
 import { earth } from '../portfolio/objects.mjs';
 
 // cv.md is trusted, repository-owned content, including its layout CSS.
@@ -45,6 +46,9 @@ try {
   await preview.evaluate(() => { document.getElementById('now').style.display = 'none'; document.querySelector('header .links').style.display = 'none'; });
   await preview.evaluate(() => document.fonts.ready);
   await preview.screenshot({ path: 'dist/og.png' });
+  // Blog posts under /blog/, with a social image per post.
+  const posts = await buildBlog({ browser });
+  console.log(`Built ${posts.length} blog post(s) in dist/blog/`);
 } finally {
   await browser.close();
 }
