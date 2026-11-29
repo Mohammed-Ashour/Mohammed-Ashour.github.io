@@ -25,6 +25,8 @@ The PDF is printed from the plain CV, not the illustrated homepage. It contains 
 
 Front matter: `title`, `date` (YYYY-MM-DD) and `coverAlt` are required; `subtitle`, `description` and `substackUrl` are optional. With `substackUrl`, the post ends with a "Read on Substack" button. An image on its own line followed by an all-italic line becomes a figure with that caption. The build fails on missing fields, invalid dates or images that are not files in the post folder.
 
+The homepage's Selected work section shows the three newest posts under **Latest writing** (cover, date, title, subtitle), next to the most-read list, and links to `/blog/`. It reads the same `blog/` folders, so publishing a post updates it.
+
 Posts are normally added by the private writing editor's **Publish to website** button, which opens a pull request from a `blog/<slug>` branch; merging it deploys the post. The slug matches the post's Substack URL. `node scripts/check-blog.mjs` (part of `npm test`) checks the rendering rules, the feed, and every blog page at 390 and 1440px for overflow, broken images and broken links.
 
 ## Run and verify
