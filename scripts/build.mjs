@@ -49,11 +49,37 @@ try {
   await preview.evaluate(() => document.fonts.ready);
   await preview.screenshot({ path: 'dist/og.png' });
   // Blog posts under /blog/, with a social image per post.
+  // PNG icons for clients that ignore SVG favicons: favicon.ico (a PNG inside an ICO container) and the Apple touch icon.
+  const favicon = await readFile('dist/favicon.svg');
+  const pngIcon = async (size, background) => {
+    const icon = await browser.newPage({ viewport: { width: size, height: size } });
+    await icon.setContent(`<body style="margin:0;background:${background}"><img style="width:${size}px;height:${size}px;display:block" src="data:image/svg+xml;base64,${favicon.toString('base64')}"></body>`);
+    const png = await icon.screenshot({ omitBackground: background === 'transparent' });
+    await icon.close();
+    return png;
+  };
+  await writeFile('dist/apple-touch-icon.png', await pngIcon(180, '#141c38'));
+  const png32 = await pngIcon(32, 'transparent');
+  const ico = Buffer.alloc(22);
+  ico.writeUInt16LE(1, 2); ico.writeUInt16LE(1, 4); // type icon, one image
+  ico.writeUInt8(32, 6); ico.writeUInt8(32, 7); ico.writeUInt16LE(1, 10); ico.writeUInt16LE(32, 12);
+  ico.writeUInt32LE(png32.length, 14); ico.writeUInt32LE(22, 18);
+  await writeFile('dist/favicon.ico', Buffer.concat([ico, png32]));
   const posts = await buildBlog({ browser });
-  const sitemapPaths = ['/', '/blog/', ...posts.map(({ slug }) => `/blog/${slug}/`)];
-  const sitemapEntries = sitemapPaths.map((path) => `  <url><loc>${siteUrl}${path}</loc></url>`).join('\n');
+  const newest = posts.map(({ date }) => date).sort().at(-1);
+  const sitemapPaths = [['/', null], ['/blog/', newest], ...posts.map(({ slug, date }) => [`/blog/${slug}/`, date])];
+  const sitemapEntries = sitemapPaths.map(([path, date]) => `  <url><loc>${siteUrl}${path}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`).join('\n');
   await writeFile('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'
     + `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`);
+  // llms.txt: a short plain-text profile for AI search tools, built from the same sources as the site.
+  const { POSTS } = await import('../portfolio/work.mjs');
+  const summary = markdown.split('## Professional Summary')[1].split('\n').find((line) => line.trim()).replaceAll('**', '').trim();
+  await writeFile('dist/llms.txt', `# Mohamed Ashour\n\n> ${summary}\n\n`
+    + 'Also written Mohammed Ashour. Based in Luxembourg. Senior Data Engineer at Hydrosat; previously Software Engineer at Spire Global.\n\n'
+    + `## Profile\n\n- [Portfolio](${siteUrl}/): career, projects and writing\n- [Plain CV](${siteUrl}/plain.html)\n- [CV (PDF)](${siteUrl}/Mohamed-Ashour-CV.pdf)\n- [CV (Markdown)](${siteUrl}/cv.md)\n`
+    + '- [LinkedIn](https://www.linkedin.com/in/malyashour)\n- [GitHub](https://github.com/Mohammed-Ashour)\n\n'
+    + `## Writing\n\n${posts.map(({ slug, title }) => `- [${title}](${siteUrl}/blog/${slug}/)`).join('\n')}\n`
+    + `${POSTS.map(([title, url]) => `- [${title}](${url})`).join('\n')}\n`);
   console.log(`Built ${posts.length} blog post(s) in dist/blog/`);
 } finally {
   await browser.close();

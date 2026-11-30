@@ -5,6 +5,9 @@ import { PROJECTS, POSTS } from '../portfolio/work.mjs';
 import { listPosts } from './build-blog.mjs';
 
 const contactLinksFrom = (markdown, host) => markdown.match(new RegExp(`https://[^)\\s]*${host.replace('.', '\\.')}[^)\\s]*`))?.[0] ?? '';
+const SITE = 'https://m-ashour.space';
+// JSON inside <script>: escape '<' so content can never close the element.
+export const jsonLd = data => `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`;
 const ESC = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const plain = text => text.replaceAll('**', '').trim();
 // Display-only typography: ranges get an en dash on the homepage (cv.md and the plain CV stay unchanged).
@@ -77,8 +80,23 @@ export async function buildPortfolio(markdown) {
   const ctas = () => '<p class="cta">' + contactLinks.filter(t => t.href.startsWith('mailto:')).map(t => `<a class="btn primary" href="${ESC(t.href)}">Email me</a>`).join('')
     + '<a class="btn" href="Mohamed-Ashour-CV.pdf" download>Download PDF</a>'
     + contactLinks.filter(t => /linkedin|github/.test(t.href)).map(t => `<a class="btn" href="${ESC(t.href)}">${new URL(t.href).hostname.includes('linkedin') ? 'LinkedIn' : 'GitHub'}</a>`).join('') + '</p>';
+  // schema.org Person markup ties the site to the same person's profiles elsewhere (search engines' "sameAs").
+  const name = tokens.find(t => t.type === 'heading' && t.depth === 1)?.text;
+  if (!name) throw new Error('Missing CV name heading');
+  const current = experience.find(t => t.type === 'heading' && t.depth === 3);
+  const profiles = [...contactLinks.filter(t => /^https:/.test(t.href) && !t.href.includes('blog.')).map(t => t.href), contactLinksFrom(markdown, 'youtube.com'), contactLinksFrom(markdown, 'blog.')].filter(Boolean);
+  const personLd = () => jsonLd({
+    '@context': 'https://schema.org', '@type': 'Person', '@id': `${SITE}/#person`,
+    name, alternateName: ['Mohammed Ashour', 'Mohamed Aly Ashour'], url: `${SITE}/`, image: `${SITE}/og.png`,
+    jobTitle: current.text.slice(0, current.text.lastIndexOf(' | ')),
+    worksFor: { '@type': 'Organization', name: current.text.slice(current.text.lastIndexOf(' | ') + 3) },
+    homeLocation: { '@type': 'Place', name: location },
+    description: firstSentence,
+    knowsAbout: ['Satellite data pipelines', 'Earth observation', 'Data engineering', 'Distributed systems', 'ML infrastructure', 'Python', 'Go', 'AWS', 'Kubernetes', 'Airflow'],
+    sameAs: [...new Set([...profiles, 'https://github.com/Mohammed-Ashour'])],
+  });
   const scope = {
-    ESC, ITEMS: items, PROJECTS, POSTS, LATEST: (await listPosts()).slice(0, 3), youtube: contactLinksFrom(markdown, 'youtube.com'), blog: contactLinksFrom(markdown, 'blog.'), lead, headline, location, links, ctas, icon, scene, earth,
+    ESC, personLd, ITEMS: items, PROJECTS, POSTS, LATEST: (await listPosts()).slice(0, 3), youtube: contactLinksFrom(markdown, 'youtube.com'), blog: contactLinksFrom(markdown, 'blog.'), lead, headline, location, links, ctas, icon, scene, earth,
     orbit: index => {
       const angle = (-90 + index * 40) * Math.PI / 180;
       return `left:${(50 + 37 * Math.cos(angle)).toFixed(4)}%;top:${(50 + 37 * Math.sin(angle)).toFixed(4)}%`;

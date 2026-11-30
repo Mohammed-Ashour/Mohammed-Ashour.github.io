@@ -48,11 +48,19 @@ const subscribe = () => '<aside class="subscribe" aria-label="Email subscription
   + '<p>Software engineering, space, and the occasional detour. Subscribe for free on Substack.</p>'
   + `<a class="button" href="${SUBSCRIBE_URL}">${MAIL_ICON}Subscribe by email</a><span class="hint">Signup opens on Substack.</span></aside>`;
 
-function shell({ title, description, canonical, image, type = 'website', body, current }) {
+const PERSON = { '@type': 'Person', '@id': `${SITE}/#person`, name: 'Mohamed Ashour', url: `${SITE}/` };
+// JSON inside <script>: escape '<' so content can never close the element.
+const jsonLd = (data) => `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`;
+
+function shell({ title, description, canonical, image = `${SITE}/og.png`, type = 'website', body, current, date = null, ld = null }) {
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + `<title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${canonical}">`
     + `<meta property="og:type" content="${type}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}">`
-    + (image ? `<meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image">` : '')
+    + '<meta name="author" content="Mohamed Ashour"><meta property="og:site_name" content="Mohamed Ashour">'
+    + (date ? `<meta property="article:published_time" content="${date}"><meta property="article:author" content="${SITE}/">` : '')
+    + (image ? `<meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}">` : '')
+    + `<meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}">`
+    + (ld ? jsonLd(ld) : '')
     + '<link rel="stylesheet" href="/blog/blog.css"><link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="Mohamed Ashour · Blog" href="/blog/feed.xml">'
     + '</head><body><a class="skip" href="#content">Skip to content</a><nav aria-label="Main">'
     + '<a class="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt=""><span>Mohamed Ashour</span></a>'
@@ -76,7 +84,13 @@ function articlePage(post, newer, older) {
     body += '</nav>';
   }
   const canonical = `${SITE}/blog/${post.slug}/`;
-  return shell({ title: `${post.title} | Mohamed Ashour`, description: post.description, canonical, image: post.og ? canonical + 'og.png' : null, type: 'article', body, current: true });
+  const image = post.og ? canonical + 'og.png' : `${SITE}/og.png`;
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.description,
+    datePublished: post.date, url: canonical, mainEntityOfPage: canonical, image, author: PERSON, publisher: PERSON,
+    wordCount: post.words, inLanguage: 'en', ...(post.substackUrl ? { sameAs: post.substackUrl } : {}),
+  };
+  return shell({ title: `${post.title} | Mohamed Ashour`, description: post.description, canonical, image, type: 'article', body, current: true, date: post.date, ld });
 }
 
 function indexPage(posts) {
@@ -88,7 +102,9 @@ function indexPage(posts) {
       + `<img src="/blog/${p.slug}/cover.svg" width="240" height="104" alt=""></a>`;
   }
   body += subscribe();
-  return shell({ title: 'Blog | Mohamed Ashour', description: 'Essays by Mohamed Ashour on software engineering, space, and the ideas behind the work.', canonical: `${SITE}/blog/`, body, current: true });
+  const ld = { '@context': 'https://schema.org', '@type': 'Blog', name: 'Mohamed Ashour · Blog', url: `${SITE}/blog/`, author: PERSON,
+    blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE}/blog/${p.slug}/`, datePublished: p.date })) };
+  return shell({ title: 'Blog | Mohamed Ashour', description: 'Essays by Mohamed Ashour on software engineering, space, and the ideas behind the work.', canonical: `${SITE}/blog/`, body, current: true, ld });
 }
 
 function feed(posts) {
