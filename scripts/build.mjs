@@ -19,6 +19,8 @@ await copyFile('cv.css', 'dist/cv.css');
 await copyFile('cv.md', 'dist/cv.md');
 await writeFile('dist/.nojekyll', '');
 await copyFile('CNAME', 'dist/CNAME');
+const siteUrl = `https://${(await readFile('CNAME', 'utf8')).trim()}`;
+await writeFile('dist/robots.txt', `User-agent: *\nDisallow:\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
 // Self-hosted serif so the homepage looks the same on every platform (latin subset only).
 await mkdir('dist/fonts', { recursive: true });
 for (const style of ['normal', 'italic']) {
@@ -48,6 +50,10 @@ try {
   await preview.screenshot({ path: 'dist/og.png' });
   // Blog posts under /blog/, with a social image per post.
   const posts = await buildBlog({ browser });
+  const sitemapPaths = ['/', '/blog/', ...posts.map(({ slug }) => `/blog/${slug}/`)];
+  const sitemapEntries = sitemapPaths.map((path) => `  <url><loc>${siteUrl}${path}</loc></url>`).join('\n');
+  await writeFile('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'
+    + `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`);
   console.log(`Built ${posts.length} blog post(s) in dist/blog/`);
 } finally {
   await browser.close();
