@@ -26,7 +26,7 @@ const roles = [
 // Parse the established CV headings, failing the build rather than silently dropping sections.
 export async function buildPortfolio(markdown) {
   // The homepage highlights quote these facts; fail the build if the CV stops supporting them.
-  for (const fact of ['$250K annually', 'NASA, NOAA, ESA, and EUMETSAT', 'architecture and development of **satellite imagery processing pipelines**']) {
+  for (const fact of ['Reduced AWS infrastructure costs by approximately **$250K annually**', 'NASA, NOAA, ESA, and EUMETSAT', 'architecture and development of **satellite imagery processing pipelines**']) {
     if (!markdown.includes(fact)) throw new Error(`Homepage highlight no longer backed by cv.md: ${fact}`);
   }
   const tokens = marked.lexer(markdown.replaceAll('<!-- page-break -->', ''));
