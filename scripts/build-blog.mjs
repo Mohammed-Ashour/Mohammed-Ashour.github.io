@@ -7,6 +7,7 @@
 import { mkdir, readFile, readdir, writeFile, copyFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { marked } from 'marked';
+import { themeButton, themeScript } from '../portfolio/theme.mjs';
 
 const SITE = 'https://m-ashour.space';
 const SUBSCRIBE_URL = 'https://blog.m-ashour.space/subscribe';
@@ -62,9 +63,9 @@ function shell({ title, description, canonical, image = `${SITE}/og.png`, type =
     + `<meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}">`
     + (ld ? jsonLd(ld) : '')
     + '<link rel="stylesheet" href="/blog/blog.css"><link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="Mohamed Ashour · Blog" href="/blog/feed.xml">'
-    + '</head><body><a class="skip" href="#content">Skip to content</a><nav aria-label="Main">'
+    + `<meta name="theme-color" content="#141c38">${themeScript}</head><body><a class="skip" href="#content">Skip to content</a><nav aria-label="Main">`
     + '<a class="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt=""><span>Mohamed Ashour</span></a>'
-    + `<div class="links"><a href="/">Portfolio</a><a href="/blog/"${current ? ' aria-current="page"' : ''}>Blog</a><a href="https://blog.m-ashour.space/">Substack</a></div></nav>`
+    + `<div class="links"><a href="/">Portfolio</a><a href="/blog/"${current ? ' aria-current="page"' : ''}>Blog</a><a href="https://blog.m-ashour.space/">Substack</a>${themeButton}</div></nav>`
     + `<main id="content">${body}</main><footer>© Mohamed Ashour · <a href="/blog/feed.xml">RSS</a></footer></body></html>`;
 }
 

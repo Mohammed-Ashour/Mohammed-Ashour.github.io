@@ -28,6 +28,7 @@
 <meta name="twitter:description" content="Senior software engineer in Luxembourg building satellite and Earth observation data pipelines, distributed systems and ML infrastructure.">
 <meta name="twitter:image" content="https://m-ashour.space/og.png">
 {{= personLd() }}
+{{= themeScript }}
 <style>
 @font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(fonts/source-serif-4-normal.woff2) format("woff2")}
 @font-face{font-family:"Source Serif 4";font-style:italic;font-weight:200 900;font-display:swap;src:url(fonts/source-serif-4-italic.woff2) format("woff2")}
@@ -36,22 +37,24 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 html{scroll-padding-top:4.5rem}
-a{color:var(--acc);text-underline-offset:3px;text-decoration-thickness:1px}
-a:hover{text-decoration-thickness:2px}
-:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+a{color:var(--acc);text-underline-offset:.21em;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 48%,transparent)}
+a:is(:hover,:focus-visible){text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+button,a{touch-action:manipulation}
 .skip{position:absolute;left:20px;top:-100px;background:var(--bg);z-index:6;padding:10px}.skip:focus{top:10px}
 .text p,.text li,.text h3,.links a,h1,.org{overflow-wrap:anywhere}
 
 /* One centered reading label, not a second row of navigation. */
 .now{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid transparent;font-size:16px;line-height:1.4}
 .now.on{border-bottom-color:var(--line)}
-.now-inner{width:min(1120px,calc(100% - 40px));min-height:48px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:4px 0}
+.now-inner{width:min(1120px,calc(100% - 40px));min-height:48px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:2px 0}
 .here{grid-column:2;max-width:44vw;min-width:0;margin:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .here .yr{color:var(--muted);font-size:14px;margin-left:.6em}
 .actions{grid-column:3;justify-self:end;display:flex;align-items:center;gap:18px;justify-content:flex-end;max-width:100%}
-.plain{padding:4px 0;font-weight:600;text-align:right;white-space:nowrap}
-.pdf{padding:4px 12px;border:1px solid var(--acc);color:var(--acc);text-decoration:none;font-weight:600;white-space:nowrap}
-.pdf:hover{background:var(--acc);color:var(--bg)}
+.plain,.pdf,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;white-space:nowrap}
+.action-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.pdf,.btn[download]{padding:4px 13px;border:1px solid color-mix(in srgb,var(--acc) 52%,var(--line));border-radius:4px;text-decoration:none;font-weight:500}
+:is(.pdf,.btn[download]):is(:hover,:focus-visible){background:color-mix(in srgb,var(--acc) 9%,var(--bg));border-color:var(--acc)}
 
 header{width:min(760px,calc(100% - 40px));margin:28px auto 0;text-align:center}
 .kicker{margin:16px 0 4px;color:var(--acc);font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
@@ -80,7 +83,8 @@ h1{font-size:48px;line-height:1.1;font-weight:400;letter-spacing:-.015em;margin:
 .latest .more-post .copy{margin:0}
 .latest .more-post .t{font-size:16px}
 .latest .all{margin:14px 0 0;font-size:15px}
-.latest .all a{color:var(--acc);text-decoration:underline;text-underline-offset:4px}
+.latest .all a{display:inline-flex;align-items:center;min-height:36px;color:var(--acc);font-weight:600}
+.latest .all a:hover,.latest a:hover .t{text-decoration:underline}
 /* Wide screens: the career gets a right-hand column; the card stays in view while the roles scroll by. */
 @media(min-width:1200px){
   main.with-latest{width:min(1120px,calc(100% - 48px));margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:48px}
@@ -90,20 +94,19 @@ h1{font-size:48px;line-height:1.1;font-weight:400;letter-spacing:-.015em;margin:
   main.with-latest>.latest{grid-column:2;grid-row:4/span 12;align-self:start;position:sticky;top:calc(4.5rem + 24px);margin:32px 0 0}
 }
 .links{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem 1.5rem;margin:0;font-size:16px}
-.links a{display:inline-flex;align-items:center;gap:8px;min-height:32px}
+.links a{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.links a:not(:hover,:focus-visible),.plain:not(:hover,:focus-visible){text-decoration:none}
 .contact-icon{display:block;width:20px;height:20px;flex:none;image-rendering:pixelated}
 
-.system{width:min(1040px,calc(100% - 24px));margin:24px auto 8px;position:relative}
+.system{width:min(760px,calc(100% - 24px));margin:24px auto 8px;position:relative}
 .orbit-scene{position:relative}
-.system ol{height:max(440px,26em);position:relative;margin:0;padding:0;list-style:none}
+.system ol{height:clamp(300px,34vw,374px);position:relative;margin:0;padding:0;list-style:none}
 .system li{position:absolute;transform:translate(-50%,-50%);width:44px;min-height:44px;display:flex;z-index:3}
 .system li:hover,.system li:focus-within{z-index:4!important}
-.orbit-tracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
-/* The near half of each orbit is drawn after Earth, so it crosses in front of the planet. */
-.orbit-tracks.near{z-index:2}
-.orbit-track{fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:2 5;opacity:.9}
-.orbit-track.highlighted{stroke:var(--acc);opacity:.8}
-.earth{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:260px;max-width:100%;pointer-events:none;z-index:2;opacity:calc(1 - var(--world-blend,0) * .8)}
+.orbit-track{position:absolute;inset:32px;border:1px solid var(--line);border-radius:50%;pointer-events:none}
+.orbit-track.inner{inset:26% 25%}
+.orbit-track.highlighted{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
+.earth{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(100px,16vw,178px);pointer-events:none;z-index:2;opacity:calc(1 - var(--world-blend,0) * .8)}
 .earth svg{display:block;width:100%;height:auto;image-rendering:pixelated}
 .key{position:relative;z-index:1;list-style:none;margin:0 auto 8px;width:calc(100% - 40px);padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px;max-width:58rem;font-size:14px;line-height:1.3}
 .key a{color:var(--text);text-decoration:none;display:inline-flex;gap:.4em;align-items:baseline;padding:4px 2px}
@@ -113,7 +116,10 @@ h1{font-size:48px;line-height:1.1;font-weight:400;letter-spacing:-.015em;margin:
 .system li.lit .icon{filter:drop-shadow(0 0 6px rgba(241,178,74,.8))}
 .system li.lit .nm{display:block}
 .hint{margin:4px auto 10px;text-align:center;color:var(--muted);font-size:14px;font-style:italic}
-.orbit-toggle{display:block;margin:8px auto;min-width:64px;min-height:36px;border:0;padding:4px 8px;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.orbit-toggle{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto;min-width:96px;min-height:40px;border:none;border-radius:4px;padding:4px 10px;background:none;color:var(--muted);font:inherit;font-size:15px;cursor:pointer}
+.orbit-toggle::before{content:"";width:4px;height:10px;border-inline:3px solid currentColor}
+.orbit-toggle[aria-pressed=true]::before{width:0;height:0;border:6px solid transparent;border-left:9px solid currentColor;border-right:none}
+.orbit-toggle:hover,[data-theme-toggle]:hover{color:var(--text);background:var(--chip);border-radius:4px}
 .orbit-toggle[hidden]{display:none}
 .tab{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:2px;color:var(--muted);text-decoration:none;font-size:14px;line-height:1.3;position:relative}
 .tab .nm{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:140px;padding:2px 4px;background:var(--bg);display:none;text-align:center;overflow-wrap:anywhere;pointer-events:none}
@@ -183,25 +189,31 @@ header,main,footer{position:relative;z-index:1}
 .card .feat a{position:relative;z-index:1}
 .card .chip{white-space:normal}
 .card{min-width:0;overflow-wrap:anywhere}
-.card .go{margin:auto 0 0;font-size:15px;font-weight:600;color:var(--acc)}
-.card .go a{position:relative;z-index:1;font-weight:400;margin-left:12px}
+.card .go{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;min-height:40px;margin:auto 0 -8px;font-size:16px;font-weight:600;color:var(--acc)}
+.card .go a{position:relative;z-index:1;font-weight:400;padding:8px 0}
+.card:has(h3 a:is(:hover,:focus-visible)) .go{text-decoration:underline;text-underline-offset:4px}
 .posts-h{margin:0 0 10px;font-size:19px;font-weight:400;font-style:italic}
 .posts{list-style:none;margin:0 0 16px;padding:0;max-width:44rem}
 .posts li{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line)}
 .posts a{min-width:0}
 .posts .k-yr{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;flex:none}
-.more{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0;font-size:16px}
+.more{display:flex;flex-wrap:wrap;gap:0 24px;margin:0;font-size:16px}
+.more a,.plain-foot{display:inline-flex;align-items:center;min-height:44px}
 footer{width:min(1120px,calc(100% - 40px));margin:auto;min-height:60vh;padding:72px 0 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-top:1px solid var(--line)}
 footer h2{font-size:34px;font-weight:400;margin:0 0 8px}
 footer .pitch{margin:0 0 28px;color:var(--muted);max-width:32rem}
-.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:0 0 28px}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 20px;border:1px solid var(--acc);color:var(--acc);text-decoration:none;font-weight:600}
-.btn.primary{background:var(--acc);color:var(--bg)}
-.btn:hover{background:var(--acc);color:var(--bg)}
-.btn .contact-icon{width:18px;height:18px}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:0 0 12px}
+.btn{min-height:44px;font-size:16px}
+.btn.primary{padding:6px 18px;background:var(--acc);color:var(--bg);border-radius:4px;font-weight:600;text-decoration:none}
+.btn.primary:hover{background:color-mix(in srgb,var(--acc) 82%,var(--text))}
+.plain-foot{color:var(--muted)}
 footer .small{font-size:15px;color:var(--muted);margin:0}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-@media(min-width:761px) and (max-width:1023px){.earth{width:240px}.yr{font-size:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:761px) and (max-width:1023px){.yr{font-size:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:761px) and (max-width:1024px){
+  .pdf .long{display:none}
+  .here{max-width:calc(100vw - 500px)}
+}
 @media(max-width:760px){
   :root{font-size:16px}
   .now-inner{gap:8px}
@@ -221,8 +233,9 @@ footer .small{font-size:15px;color:var(--muted);margin:0}
   header{margin-top:22px}
   h1{font-size:clamp(28px,7.7vw,36px)}
   .system{margin-top:24px}
-  .system ol{height:max(270px,17em)}
-  .earth{width:min(112px,25vw)}
+  .system ol{height:288px}
+  .earth{width:clamp(96px,32vw,134px)}
+  .orbit-track:not(.inner){inset:24px}
   .orbit-toggle{font-size:13px;min-height:44px}
   .system li{width:44px;min-height:44px}
   .wbox{width:36px;height:36px}.icon{width:32px}
@@ -239,10 +252,35 @@ footer .small{font-size:15px;color:var(--muted);margin:0}
   .cards{grid-template-columns:1fr;gap:16px}
   .pts li{margin-bottom:12px}
 }
-@media(max-width:480px){.pdf{display:none}}
+@media(max-width:540px){
+  .plain .action-icon{display:none}.actions{gap:10px;font-size:15px}
+  .more{flex-direction:column;align-items:flex-start}
+  .cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.25rem),1fr));width:min(100%,340px);gap:4px 10px}
+  .cta .btn{padding-inline:6px;font-size:15px;gap:5px}
+}
+@media(max-width:360px){.cta .action-icon{display:none}}
+@media(max-width:480px){.now-inner{width:calc(100% - 20px)}.actions{flex-wrap:wrap;gap:0 10px}}
 /* The smallest phones cannot fit 44px targets around the orbit without overlap. */
 @media(max-width:379px){.system li{width:36px;min-height:36px}.tab{min-height:36px}}
 @media print{.now,.system,.big,.world-backdrop,.era,.cta{display:none}html,:root{background:#fff;color:#000}.panel{display:block;width:auto;padding:20px 0;min-height:0}.panel:last-child{min-height:0}}
+@media screen{
+  :root{color-scheme:dark;--muted:#bbc3d7;}
+  :root[data-theme=light]{color-scheme:light;--bg:#f7f4eb;--text:#1a3043;--muted:#465968;--acc:#14635f;--line:#c5cfcb;--chip:#ebece4;}
+  [data-theme=light] :is(.latest,.card){background:#fbfaf4}
+  [data-theme=light] .contact-icon .pa{fill:var(--acc)}
+  [data-theme=light] .contact-icon .pn{fill:var(--bg)}
+  [data-theme=light] :is(.kicker,.proof strong,.latest-h){color:#8f4d2d}
+  [data-theme=light] .collected-icon.collected{opacity:.095}
+  [data-theme=light] .background-earth{opacity:.055}
+  [data-theme=light] .system li.lit .icon{filter:drop-shadow(0 0 5px #14635f55)}
+  [data-theme-toggle]{cursor:pointer;border:none;background:none;color:var(--acc);font:inherit;padding:0;min-width:44px;min-height:44px}
+  [data-theme-toggle] canvas{width:28px;height:28px;image-rendering:pixelated}
+  .theme-switch:not([hidden]){display:flex;align-items:center;gap:8px;justify-self:start}
+  .celestial{position:absolute;right:2%;top:0;z-index:4}
+  .big svg{width:86%;margin:auto}
+  @media(max-width:760px){.theme-switch span{display:none}.now-inner{grid-template-columns:44px minmax(0,1fr) auto}.here{max-width:100%}.celestial{top:-28px;right:0}}
+}
+@media print{.celestial{display:none}.latest,.card{background:white}:root{--text:#111;--muted:#333;--acc:#111;--line:#ccc;}}
 </style>
 </head>
 <body>
@@ -252,8 +290,12 @@ footer .small{font-size:15px;color:var(--muted);margin:0}
 </div></div>
 <a class="skip" href="#career">Skip to career</a>
 <div class="now" id="now"><div class="now-inner">
+  {{= themeButton }}
   <p class="here" id="here"></p>
-  <div class="actions"><a class="plain" id="plain" href="plain.html">Plain CV</a><a class="pdf" href="Mohamed-Ashour-CV.pdf" download><span class="long">Download </span>PDF</a></div>
+  <div class="actions">
+    <a class="plain" id="plain" href="plain.html"><svg class="action-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h8l4 4v12H4z M12 2v5h4 M7 10h6 M7 13h5"/></svg>Plain CV</a>
+    <a class="pdf" href="Mohamed-Ashour-CV.pdf" download aria-label="Download PDF"><svg class="action-icon" viewBox="0 0 20 20" aria-hidden="true"><path id="download-icon" d="M10 2v10 M6 8l4 4 4-4 M3 13v4h14v-4"/></svg><span><span class="long">Download </span>PDF</span></a>
+  </div>
 </div></div>
 <header>
   <p class="kicker">{{= ESC(headline[0]) }}</p>
@@ -269,10 +311,11 @@ footer .small{font-size:15px;color:var(--muted);margin:0}
 </header>
 <main id="career"{{= LATEST.length ? ' class="with-latest"' : '' }}>
   <nav class="system" aria-label="Career">
+    <button class="celestial" data-theme-toggle hidden><canvas aria-hidden="true"></canvas></button>
     <div class="orbit-scene">
-    <svg class="orbit-tracks far" aria-hidden="true" focusable="false"></svg>
+    <div class="orbit-track inner" aria-hidden="true"></div>
     <div class="earth">{{= earth() }}</div>
-    <svg class="orbit-tracks near" aria-hidden="true" focusable="false"></svg>
+    <div class="orbit-track outer" aria-hidden="true"></div>
     <ol>
 {{= ITEMS.map((it, index) => `    <li style="${orbit(index)}"><a class="tab" href="#${it.id}" data-id="${it.id}" aria-label="${ESC(it.name)}"><span class="wbox">${icon(it.id)}</span><span class="nm">${ESC(it.name)}</span><span class="yr">${ESC(it.years)}</span></a></li>`).join('\n') }}
     </ol>
@@ -332,7 +375,6 @@ ${LATEST.map((p, i) => `    <li class="${i ? 'more-post' : 'top-post'}"><a href=
     [2.7, .78, .10, .42, .1], [3.05, .68, -.14, .40, 2.3], [3.35, .6, -.18, .38, 1.4],
     [3.65, .53, -.06, .36, 5.6], [1.6, 1.42, .22, .42, .25], [3.95, .46, .26, .34, 3.9],
   ];
-  const REACH = Math.max(...planes.map(p => p[0]));
   let current, queued = false, backgroundAngle = 0, backdropGeometry;
   // Unscaled projection: x/y on screen in Earth radii, and whether the point is on the near side.
   function project(index, angle, stretch = 1) {
@@ -345,9 +387,8 @@ ${LATEST.map((p, i) => `    <li class="${i ? 'more-post' : 'top-post'}"><a href=
     planes.forEach((_, index) => { for (let step = 0; step < 72; step++) { const p = project(index, step * Math.PI / 36, stretch); w = Math.max(w, Math.abs(p.x)); h = Math.max(h, Math.abs(p.y)); } });
     return { w, h };
   }
-  // Size Earth so every orbit fits its frame, then measure the planet that was actually painted.
-  function globeLayout(root, selector, { resize = false, pad = 26 } = {}) {
-    const frame = root.getBoundingClientRect(), holder = root.querySelector(selector).parentElement;
+  function backdropLayout(root) {
+    const frame = root.getBoundingClientRect(), pad = 40;
     const halfW = frame.width / 2 - pad, halfH = frame.height / 2 - pad;
     const flatExtent = extent(1);
     // Narrow, tall frames open the ellipses up instead of shrinking Earth further.
@@ -355,15 +396,10 @@ ${LATEST.map((p, i) => `    <li class="${i ? 'more-post' : 'top-post'}"><a href=
     const reach = extent(stretch);
     const fit = Math.max(8, Math.min(halfW / reach.w, halfH / reach.h));
     const measure = () => {
-      const svg = root.querySelector(selector), bounds = svg.getBoundingClientRect(), paint = svg.getBBox(), view = svg.viewBox.baseVal;
+      const svg = root.querySelector('.background-earth svg'), bounds = svg.getBoundingClientRect(), paint = svg.getBBox(), view = svg.viewBox.baseVal;
       const scale = bounds.width / view.width;
       return { bounds, paint, view, scale, radius: paint.width * scale / 2 };
     };
-    if (resize) {
-      holder.style.width = '';
-      const natural = measure();
-      if (natural.radius > fit) holder.style.width = `${natural.bounds.width * fit / natural.radius}px`;
-    }
     const m = measure();
     const cx = m.bounds.left - frame.left + (m.paint.x + m.paint.width / 2 - m.view.x) * m.scale;
     const cy = m.bounds.top - frame.top + (m.paint.y + m.paint.height / 2 - m.view.y) * m.scale;
@@ -373,29 +409,6 @@ ${LATEST.map((p, i) => `    <li class="${i ? 'more-post' : 'top-post'}"><a href=
     const p = project(index, angle, geometry.stretch);
     return { left: geometry.cx + p.x * geometry.unit, top: geometry.cy + p.y * geometry.unit, near: p.near, zIndex: p.near ? 3 : 1 };
   }
-  // Pick resting phases that keep every icon off the planet and apart from each other, preferring the designed spread.
-  function restingPhases(geometry, size) {
-    const placed = [], phases = [];
-    // Inner rings have the least room, so they choose first.
-    const order = planes.map((_, index) => index).sort((i, j) => planes[i][0] - planes[j][0] || i - j);
-    order.forEach(index => {
-      const plane = planes[index];
-      let best, bestScore = -Infinity;
-      for (let step = 0; step < 96; step++) {
-        const angle = plane[4] + step * Math.PI / 48 * (step % 2 ? 1 : -1) / 2;
-        const p = orbitalPoint(index, angle, geometry);
-        const fromEarth = Math.hypot(p.left - geometry.cx, p.top - geometry.cy) - geometry.radius - size * .62;
-        const fromIcons = Math.min(Infinity, ...placed.map(q => Math.max(Math.abs(q.left - p.left), Math.abs(q.top - p.top)) - size - 6));
-        const inFrame = Math.min(p.left - size / 2, geometry.width - p.left - size / 2, p.top - size / 2, geometry.height - p.top - size / 2);
-        const score = Math.min(fromEarth, fromIcons, inFrame, 24) - step * .05;
-        if (score > bestScore) { bestScore = score; best = { angle, point: p }; }
-      }
-      placed.push(best.point);
-      phases[index] = best.angle;
-    });
-    return phases;
-  }
-  let phases = planes.map(p => p[4]);
   function place(item, point) {
     item.style.left = `${point.left}px`;
     item.style.top = `${point.top}px`;
@@ -451,37 +464,23 @@ ${LATEST.map((p, i) => `    <li class="${i ? 'more-post' : 'top-post'}"><a href=
     const times = animations.map(animation => animation.currentTime ?? 0);
     animations.forEach(animation => animation.cancel());
     animations = [];
-    const scene = system.querySelector('.orbit-scene');
-    const geometry = globeLayout(scene, '.earth svg', { resize: true });
-    backdropGeometry = globeLayout(backdrop.querySelector('.background-system'), '.background-earth svg', { pad: 40 });
-    const items = [...system.querySelectorAll('ol > li')];
-    phases = restingPhases(geometry, items[0].getBoundingClientRect().width || 44);
-    const [far, near] = system.querySelectorAll('.orbit-tracks');
-    [far, near].forEach(svg => { svg.setAttribute('viewBox', `0 0 ${geometry.width} ${geometry.height}`); svg.replaceChildren(); });
+    backdropGeometry = backdropLayout(backdrop.querySelector('.background-system'));
+    const rings = system.querySelectorAll('.orbit-track');
     toggle.hidden = reduced.matches || !Element.prototype.animate;
-    items.forEach((item, index) => {
-      const points = Array.from({ length: 73 }, (_, step) => orbitalPoint(index, phases[index] + step * Math.PI / 36, geometry));
-      place(item, points[0]);
-      // Split the ring where it passes behind the planet; the far arc sits under Earth, the near arc over it.
-      [far, near].forEach(svg => {
-        const isNear = svg === near;
-        let d = '';
-        points.forEach((p, step) => {
-          if (p.near !== isNear) return;
-          d += `${step && points[step - 1].near === isNear ? 'L' : 'M'}${p.left.toFixed(2)} ${p.top.toFixed(2)}`;
-        });
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('class', 'orbit-track');
-        path.dataset.role = marks[index].dataset.id;
-        path.setAttribute('d', d);
-        svg.append(path);
+    marks.forEach((mark, index) => {
+      const item = mark.parentElement;
+      const inner = index < 3;
+      const ring = rings[inner ? 0 : 1];
+      const phase = inner ? (index + .25) / 3 : (index - 3 + .5) / 6;
+      const radiusX = ring.offsetWidth / 2, radiusY = ring.offsetHeight / 2;
+      const centerX = ring.offsetLeft + radiusX, centerY = ring.offsetTop + radiusY;
+      const frames = Array.from({ length: 121 }, (_, step) => {
+        const angle = (phase + step / 120) * Math.PI * 2;
+        return { left: `${centerX + radiusX * Math.cos(angle)}px`, top: `${centerY + radiusY * Math.sin(angle)}px` };
       });
+      Object.assign(item.style, frames[0]);
       if (!toggle.hidden) {
-        // Far-side icons are a little smaller, so depth reads even where they do not cross the planet.
-        const frames = points.map(p => ({ left: `${p.left}px`, top: `${p.top}px`, zIndex: p.zIndex }));
-        frames.forEach((f, step) => { const s = Math.sin(phases[index] + step * Math.PI / 36); f.transform = `translate(-50%,-50%) scale(${(.92 + .08 * s).toFixed(3)})`; });
-        // Slow enough to aim at; hovering or focusing the orbit still pauses it.
-        const animation = item.animate(frames, { duration: 150000 / planes[index][1], iterations: Infinity, easing: 'linear' });
+        const animation = item.animate(frames, { duration: inner ? 128000 : 180000, iterations: Infinity });
         animation.currentTime = times[index] ?? 0;
         animations.push(animation);
       }
@@ -493,7 +492,8 @@ ${LATEST.map((p, i) => `    <li class="${i ? 'more-post' : 'top-post'}"><a href=
   function highlightOrbit(target) {
     const link = target?.closest?.('.tab, .key a');
     const id = link?.dataset.id;
-    system.querySelectorAll('.orbit-track').forEach(path => path.classList.toggle('highlighted', path.dataset.role === id));
+    const selected = marks.findIndex(mark => mark.dataset.id === id);
+    system.querySelectorAll('.orbit-track').forEach(ring => ring.classList.toggle('highlighted', selected >= 0 && ring.classList.contains('inner') === (selected < 3)));
     // The text index and the orbit point at each other: hovering either lights up both.
     keyLinks.forEach(a => a.classList.toggle('on', a.dataset.id === id));
     marks.forEach(tab => tab.parentElement.classList.toggle('lit', !!link && link.matches('.key a') && tab.dataset.id === id));

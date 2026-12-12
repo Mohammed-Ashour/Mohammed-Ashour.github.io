@@ -14,3 +14,22 @@ main{max-width:760px;margin:0 auto;padding:48px 24px 70px}h1{font-weight:400;fon
 @media(prefers-reduced-motion:no-preference){a{transition:color .15s,background-color .15s}.entry img{transition:transform .18s}.entry:hover img{transform:translateY(-3px)}}
 @media print{nav,.subscribe,.read-substack .button,.post-nav,footer,.skip{display:none}:root{background:white;color:black}.post-cover{max-height:220px;object-fit:contain}main{max-width:none;padding:0}.meta,.intro{color:#444}}
 .empty{color:var(--muted);border-top:1px solid var(--line);padding-top:27px}
+@media screen{
+  :root{--muted:#bbc3d7}
+  :root[data-theme=light]{color-scheme:light;--bg:#f7f4eb;--ink:#1a3043;--muted:#465968;--accent:#14635f;--line:#c5cfcb;--panel:#ebece4}
+  a{text-underline-offset:.21em;text-decoration-color:color-mix(in srgb,currentColor 48%,transparent)}
+  a:is(:hover,:focus-visible){text-decoration-color:currentColor;text-decoration-thickness:1px}
+  .links{align-items:center;flex-wrap:wrap;justify-content:flex-end;row-gap:0}
+  .links a,.back,footer a{display:inline-flex;align-items:center;min-height:44px}
+  .links a:not(:hover,:focus-visible,[aria-current]){text-decoration:none}
+  .theme-switch:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;font:inherit;color:var(--accent);border:0;background:none;padding:0;cursor:pointer}
+  .theme-switch canvas{width:28px;height:28px;image-rendering:pixelated}
+  .theme-switch:hover{background:var(--panel);color:var(--ink);border-radius:4px}
+  .subscribe .button,.button.outline,.subscribe .button.outline{border-radius:4px;min-height:44px;gap:8px}
+  .button.outline,.subscribe .button.outline{border-color:color-mix(in srgb,var(--accent) 52%,var(--line));font-weight:500}
+  .button.outline:is(:hover,:focus-visible){background:color-mix(in srgb,var(--accent) 9%,var(--bg));border-color:var(--accent);color:var(--accent)}
+  .subscribe .button:not(.outline):hover{background:color-mix(in srgb,var(--accent) 82%,var(--ink));color:var(--bg)}
+  .entry:is(:hover,:focus-visible) .read{text-decoration:underline}
+  @media(max-width:760px){.theme-switch span{display:none}nav .brand span{display:none}}
+  @media(max-width:360px){nav{padding-inline:10px}.links{column-gap:9px}}
+}
