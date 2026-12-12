@@ -5,12 +5,12 @@
   "date": "2026-12-05",
   "description": "",
   "coverAlt": "A gold key floats out of a chat bubble. Its teeth dissolve into pixels before they reach a locked door.",
-  "substackUrl": null
+  "substackUrl": "https://blog.m-ashour.space/p/the-illusion-of-knowledge-in-the-llm-world"
 }
 ---
 Working with LLMs, for me, is actually not bad.
 
-It opened a lot of windows for me to ask stupid questions without feeling that guilty and with no human in between to judge me. It also opened the door for me to explore other fields and possibilities without feeling that I need to get a diploma first.
+It opened a lot of windows for me to ask stupid questions without feeling that guilty and with no human in betwaeen to judge me. It also opened the door for me to explore other fields and possibilities without feeling that I need to get a diploma first.
 A huge Neural Network with Trillions of parameters that can tell me how to do things that I haven't even heard about it before. Such a magical box, isn't it?
 A box that gave me a sense that I have the keys to almost everything.
 
