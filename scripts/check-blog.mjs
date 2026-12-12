@@ -36,7 +36,7 @@ function serve(dir) {
 
 async function checkPages(browser, base, paths, linkScope = '/') {
   for (const width of [390, 1440]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: 'dark' });
     const failed = [];
     page.on('response', (r) => { if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`); });
     page.on('pageerror', (e) => failed.push(e.message));
@@ -51,6 +51,10 @@ async function checkPages(browser, base, paths, linkScope = '/') {
       }));
       assert.equal(state.overflow, false, `${path} overflows at ${width}px`);
       assert.ok(state.styled, `${path} is not styled`);
+      await page.locator('.theme-switch').click();
+      assert.equal(await page.locator('html').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(247, 244, 235)');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `${path} overflows in daylight`);
+      await page.locator('.theme-switch').click();
       assert.deepEqual(state.brokenImages, [], `${path} has broken images`);
       assert.ok(state.canonical && state.canonical.startsWith('https://m-ashour.space/blog/'), `${path} canonical`);
       for (const link of state.links.filter((l) => l.startsWith(linkScope))) { const r = await fetch(base + link); assert.equal(r.status, 200, `${path} links to missing ${link}`); }
@@ -73,6 +77,15 @@ try {
     const slugs = [...rss.matchAll(/<link>https:\/\/m-ashour\.space\/blog\/([a-z0-9-]+)\/<\/link>/g)].map((m) => m[1]);
     for (const slug of slugs) await access(`dist/blog/${slug}/og.png`);
     await checkPages(browser, real.base, ['/blog/', ...slugs.map((s) => `/blog/${s}/`)]);
+    const shared = await browser.newPage({ colorScheme: 'light' });
+    await shared.goto(real.base + '/');
+    assert.equal(await shared.locator('html').getAttribute('data-theme'), 'light');
+    await shared.locator('.theme-switch').click();
+    for (const path of ['/blog/', ...slugs.map(slug => `/blog/${slug}/`)]) {
+      await shared.goto(real.base + path);
+      assert.equal(await shared.locator('html').getAttribute('data-theme'), 'dark');
+    }
+    await shared.close();
     // Homepage: Latest writing shows the newest posts with covers; role illustrations scroll normally.
     for (const width of [390, 1440]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });

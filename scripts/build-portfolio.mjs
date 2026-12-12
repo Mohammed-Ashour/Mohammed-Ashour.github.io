@@ -1,6 +1,7 @@
+import { themeScript, themeButton } from '../portfolio/theme.mjs';
 import { readFile } from 'node:fs/promises';
 import { marked } from 'marked';
-import { icon, scene, earth, contactIcon, OBJ_CSS } from '../portfolio/objects.mjs';
+import { icon, scene, earth, contactIcon } from '../portfolio/objects.mjs';
 import { PROJECTS, POSTS } from '../portfolio/work.mjs';
 import { listPosts } from './build-blog.mjs';
 
@@ -77,8 +78,8 @@ export async function buildPortfolio(markdown) {
     return `<a href="${ESC(t.href)}" title="${ESC(t.text)}">${contactIcon(kind)}<span>${name}</span></a>`;
   }).join(' ') + '</p>';
   // Closing call to action: email first, then the PDF and the profile links.
-  const ctas = () => '<p class="cta">' + contactLinks.filter(t => t.href.startsWith('mailto:')).map(t => `<a class="btn primary" href="${ESC(t.href)}">Email me</a>`).join('')
-    + '<a class="btn" href="Mohamed-Ashour-CV.pdf" download>Download PDF</a>'
+  const ctas = () => '<p class="cta">' + contactLinks.filter(t => t.href.startsWith('mailto:')).map(t => `<a class="btn primary" href="${ESC(t.href)}"><svg class="action-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h16v12H2z M2 5l8 6 8-6"/></svg>Email me</a>`).join('')
+    + '<a class="btn" href="Mohamed-Ashour-CV.pdf" download><svg class="action-icon" viewBox="0 0 20 20" aria-hidden="true"><use href="#download-icon"/></svg>Download PDF</a>'
     + contactLinks.filter(t => /linkedin|github/.test(t.href)).map(t => `<a class="btn" href="${ESC(t.href)}">${new URL(t.href).hostname.includes('linkedin') ? 'LinkedIn' : 'GitHub'}</a>`).join('') + '</p>';
   // schema.org Person markup ties the site to the same person's profiles elsewhere (search engines' "sameAs").
   const name = tokens.find(t => t.type === 'heading' && t.depth === 1)?.text;
@@ -96,12 +97,12 @@ export async function buildPortfolio(markdown) {
     sameAs: [...new Set([...profiles, 'https://github.com/Mohammed-Ashour'])],
   });
   const scope = {
-    ESC, personLd, ITEMS: items, PROJECTS, POSTS, LATEST: (await listPosts()).slice(0, 3), youtube: contactLinksFrom(markdown, 'youtube.com'), blog: contactLinksFrom(markdown, 'blog.'), lead, headline, location, links, ctas, icon, scene, earth,
+    themeScript, themeButton, ESC, personLd, ITEMS: items, PROJECTS, POSTS, LATEST: (await listPosts()).slice(0, 3), youtube: contactLinksFrom(markdown, 'youtube.com'), blog: contactLinksFrom(markdown, 'blog.'), lead, headline, location, links, ctas, icon, scene, earth,
     orbit: index => {
       const angle = (-90 + index * 40) * Math.PI / 180;
       return `left:${(50 + 37 * Math.cos(angle)).toFixed(4)}%;top:${(50 + 37 * Math.sin(angle)).toFixed(4)}%`;
     },
-    ART_CSS: await readFile('portfolio/palette.css', 'utf8') + OBJ_CSS,
+    ART_CSS: await readFile('portfolio/palette.css', 'utf8'),
     details: id => items.find(item => item.id === id).html,
   };
   const template = await readFile('portfolio/index.html', 'utf8');

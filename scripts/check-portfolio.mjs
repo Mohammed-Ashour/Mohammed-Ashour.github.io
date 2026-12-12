@@ -28,6 +28,10 @@ function headerLayout() {
   const scale = earth.width / view.width;
   const earthPaint = new DOMRect(earth.left + (paint.x - view.x) * scale, earth.top + (paint.y - view.y) * scale, paint.width * scale, paint.height * scale);
   const orbit = document.querySelector('.system ol').getBoundingClientRect();
+  const label = document.getElementById('here').getBoundingClientRect();
+  const theme = document.querySelector('.theme-switch').getBoundingClientRect();
+  const actions = document.querySelector('.actions').getBoundingClientRect();
+  const center = innerWidth <= 760 ? (theme.right + actions.left) / 2 : innerWidth / 2;
   return {
     earthCentered: Math.abs((earth.left + earth.right - orbit.left - orbit.right) / 2) <= 1 && Math.abs((earth.top + earth.bottom - orbit.top - orbit.bottom) / 2) <= 1,
     orbitClear: tabs.every(t => !hit(t.r, earthPaint) || [1, 3].includes(Number(getComputedStyle(document.querySelector(`.tab[data-id="${t.id}"]`).parentElement).zIndex))),
@@ -38,7 +42,7 @@ function headerLayout() {
     rowMisaligned: tabs.some(t => tabs.some(u => Math.abs(u.r.top - t.r.top) < 2 && Math.abs(u.nmTop - t.nmTop) > 2)),
     barHeight: bar.height,
     centeredName: Math.abs((document.querySelector('h1').getBoundingClientRect().left + document.querySelector('h1').getBoundingClientRect().right) / 2 - innerWidth / 2) <= 1,
-    centeredLabel: Math.abs((document.getElementById('here').getBoundingClientRect().left + document.getElementById('here').getBoundingClientRect().right) / 2 - innerWidth / 2) <= 1,
+    centeredLabel: Math.abs((label.left + label.right) / 2 - center) <= 1,
     overflow: document.documentElement.scrollWidth > innerWidth + 1,
   };
 }
@@ -173,14 +177,13 @@ async function pageDownThrough(page, label) {
   assert.deepEqual(marked, IDS.filter(id => marked.includes(id)), `${label}: marked role only moves forward`);
   assert(marked[0] === 'hydrosat' && marked.at(-1) === 'school', `${label}: Page Down marks roles through to the last, got ${marked}`);
 }
-// Sample the tilted orbital planes for clipping and front/back depth around Earth.
 function orbitLayout() {
   const items = [...document.querySelectorAll('.system ol > li')];
   const animations = items.flatMap(item => item.getAnimations());
   animations.forEach(animation => animation.pause());
   const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > .5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > .5;
   const issues = [];
-  let backCrossings = 0, frontCrossings = 0;
+  const rings = [...document.querySelectorAll('.orbit-track')].map(ring => ring.getBoundingClientRect());
   for (let step = 0; step < 72; step++) {
     animations.forEach(animation => { animation.currentTime = step * 2500; });
     const boxes = items.map(item => item.getBoundingClientRect());
@@ -189,16 +192,16 @@ function orbitLayout() {
     const earth = new DOMRect(bounds.left + (paint.x - view.x) * scale, bounds.top + (paint.y - view.y) * scale, paint.width * scale, paint.height * scale);
     const toggle = document.querySelector('.orbit-toggle').getBoundingClientRect();
     boxes.forEach((box, index) => {
-      if (hit(box, earth)) {
-        const layer = Number(getComputedStyle(items[index]).zIndex);
-        if (layer < 2) backCrossings++;
-        if (layer > 2) frontCrossings++;
-      }
+      const ring = rings[index < 3 ? 0 : 1];
+      const dx = (box.left + box.right - ring.left - ring.right) / ring.width;
+      const dy = (box.top + box.bottom - ring.top - ring.bottom) / ring.height;
+      if (Math.abs(Math.hypot(dx, dy) - 1) > .02) issues.push(`${step}:${index}/off-track`);
+      if (hit(items[index].querySelector('.icon').getBoundingClientRect(), earth)) issues.push(`${step}:${index}/earth`);
       if (hit(box, toggle)) issues.push(`${step}:${index}/control`);
       if (box.left < -1 || box.right > innerWidth + 1) issues.push(`${step}:${index}/clipped`);
     });
   }
-  return { count: animations.length, periods: new Set(animations.map(a => a.effect.getTiming().duration)).size, tracks: new Set([...document.querySelectorAll('.orbit-track')].map(t => t.dataset.role)).size, backCrossings, frontCrossings, issues: issues.slice(0, 10) };
+  return { count: animations.length, periods: new Set(animations.map(a => a.effect.getTiming().duration)).size, tracks: rings.length, issues: issues.slice(0, 10) };
 }
 const largerText = z => { const all = [...document.querySelectorAll('html, body, body *')]; const sizes = all.map(e => parseFloat(getComputedStyle(e).fontSize)); all.forEach((e, i) => e.style.setProperty('font-size', sizes[i] * z + 'px', 'important')); };
 
@@ -274,12 +277,13 @@ try {
     await assertReading(page, 'yaoota', `${label} nav click`);
     await assertInFlow(page, `${label} nav click`);
 
-    // Keyboard: skip link, then Plain CV. Enter on an orbit link moves on into that role.
     await page.goto(url('index.html')); await settle(page);
     await page.keyboard.press('Tab');
     assert(await page.locator('.skip').evaluate(el => el === document.activeElement), `${label}: first Tab reaches the skip link`);
     await page.keyboard.press('Tab');
-    assert(await page.locator('#plain').evaluate(el => el === document.activeElement), `${label}: second Tab reaches Plain CV`);
+    assert(await page.locator('.theme-switch').evaluate(el => el === document.activeElement), `${label}: second Tab reaches theme`);
+    await page.keyboard.press('Tab');
+    assert(await page.locator('#plain').evaluate(el => el === document.activeElement), `${label}: third Tab reaches Plain CV`);
     await page.locator('.system .tab[href="#freelance"]').focus();
     await page.keyboard.press('Enter'); await settle(page);
     await assertReading(page, 'freelance', `${label} keyboard`);
@@ -364,9 +368,8 @@ try {
     assert(await moving.locator('.system li').evaluateAll(items => items.every(item => item.getAnimations().every(a => a.playState === 'paused'))), 'Explicit pause persists after leaving navigation');
     const sample = await moving.evaluate(orbitLayout);
     assert.equal(sample.count, 9, 'Every icon has an upright orbital path');
-    assert.equal(sample.tracks, 9, 'Each role has its own orbital plane');
-    assert(sample.periods > 1, 'Different orbits must not move as one carousel');
-    assert(sample.backCrossings > 0 && sample.frontCrossings > 0, 'Icons must travel behind and in front of Earth');
+    assert.equal(sample.tracks, 2, 'The nine roles share two visible rings');
+    assert.equal(sample.periods, 2, 'The two rings travel at different speeds');
     assert.deepEqual(sample.issues, [], `${width}: orbit targets must remain on screen and clear of controls`);
     if (width === 320) {
       await moving.evaluate(largerText, 2);

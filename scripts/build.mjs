@@ -43,9 +43,9 @@ try {
     outline: true,
   });
   // Social preview: the introduction and orbit as they first appear, at the standard 1200 x 630.
-  const preview = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
+  const preview = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce', colorScheme: 'dark' });
   await preview.goto(pathToFileURL(resolve('dist/index.html')).href);
-  await preview.evaluate(() => { document.getElementById('now').style.display = 'none'; document.querySelector('header .links').style.display = 'none'; });
+  await preview.addStyleTag({ content: '#now, header .links, .proof, .lead, .hint, .key { display:none } header { margin-top:38px }' });
   await preview.evaluate(() => document.fonts.ready);
   await preview.screenshot({ path: 'dist/og.png' });
   // Blog posts under /blog/, with a social image per post.
